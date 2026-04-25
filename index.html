@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>12th Man Quiz – IPL Edition</title>
+<link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="12th Man Quiz">
+<meta name="theme-color" content="#FF6B00">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152.png">
+<link rel="apple-touch-icon" sizes="144x144" href="icons/icon-144.png">
+<link rel="apple-touch-icon" sizes="128x128" href="icons/icon-128.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=Exo+2:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #FFD700;
+    --orange: #FF6B00;
+    --dark-orange: #CC4400;
+    --blue: #003B8E;
+    --dark-blue: #001f5c;
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --text: #f0f4ff;
+    --text-dim: #8899bb;
+    --green: #00e676;
+    --red: #ff1744;
+    --streak: #FFD700;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Rajdhani', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 430px;
+    height: 100vh;
+    max-height: 900px;
+    position: relative;
+    overflow: hidden;
+    background: var(--bg);
+  }
+
+  /* ===== BACKGROUND CRICKET PATTERN ===== */
+  .bg-pattern {
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 20%, rgba(255,107,0,0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(0,59,142,0.12) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 50%, rgba(255,215,0,0.03) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ===== SCREEN SYSTEM ===== */
+  .screen {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    z-index: 1;
+    transition: transform 0.4s cubic-bezier(0.4,0,0.2,1), opacity 0.4s;
+  }
+
+  .screen.hidden { transform: translateX(100%); opacity: 0; pointer-events: none; }
+  .screen.slide-left { transform: translateX(-100%); opacity: 0; pointer-events: none; }
+
+  /* ===== SPLASH SCREEN ===== */
+  #splash {
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(ellipse at center, #001f5c 0%, #0a0e1a 70%);
+    gap: 0;
+  }
+
+  .splash-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 72px;
+    line-height: 0.85;
+    text-align: center;
+    letter-spacing: 4px;
+    background: linear-gradient(135deg, #FFD700, #FF6B00, #FFD700);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: glow-pulse 2s infinite alternate;
+    margin-bottom: 4px;
+  }
+
+  @keyframes glow-pulse {
+    from { filter: drop-shadow(0 0 10px rgba(255,215,0,0.4)); }
+    to { filter: drop-shadow(0 0 30px rgba(255,107,0,0.8)); }
+  }
+
+  .splash-sub {
+    font-family: 'Exo 2', sans-serif;
+    font-size: 14px;
+    letter-spacing: 8px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .splash-edition {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 6px;
+    color: var(--orange);
+    margin-bottom: 40px;
+  }
+
+  .cricket-ball {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #cc2200, #660000);
+    position: relative;
+    margin: 20px auto 40px;
+    animation: ball-bounce 1.5s ease-in-out infinite;
+    box-shadow: 0 10px 30px rgba(200,0,0,0.4), inset 0 -5px 15px rgba(0,0,0,0.4);
+  }
+
+  .cricket-ball::before {
+    content: '';
+    position: absolute;
+    top: 50%; left: 10%;
+    right: 10%; height: 3px;
+    background: rgba(255,200,200,0.5);
+    border-radius: 50%;
+    transform: translateY(-50%);
+    border: 1px dashed rgba(255,200,200,0.3);
+  }
+
+  .cricket-ball::after {
+    content: '';
+    position: absolute;
+    left: 50%; top: 10%;
+    bottom: 10%; width: 3px;
+    background: rgba(255,200,200,0.5);
+    border-radius: 50%;
+    transform: translateX(-50%);
+    border: 1px dashed rgba(255,200,200,0.3);
+  }
+
+  @keyframes ball-bounce {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-20px) rotate(180deg); }
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--orange), var(--dark-orange));
+    color: white;
+    border: none;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 3px;
+    padding: 16px 48px;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 8px 25px rgba(255,107,0,0.4);
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-primary::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.2), transparent);
+  }
+
+  .btn-primary:active { transform: scale(0.96); box-shadow: 0 4px 15px rgba(255,107,0,0.3); }
+
+  .dev-credit {
+    position: absolute;
+    bottom: 20px;
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .dev-credit span { color: var(--gold); font-weight: 700; }
+
+  /* ===== CATEGORIES SCREEN ===== */
+  #categories {
+    padding: 0;
+  }
+
+  .screen-header {
+    padding: 50px 20px 20px;
+    background: linear-gradient(180deg, rgba(0,59,142,0.3) 0%, transparent 100%);
+    border-bottom: 1px solid rgba(255,215,0,0.1);
+  }
+
+  .screen-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    letter-spacing: 3px;
+    color: var(--gold);
+  }
+
+  .screen-desc {
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-top: 4px;
+    letter-spacing: 1px;
+  }
+
+  .stats-bar {
+    display: flex;
+    gap: 12px;
+    padding: 14px 20px;
+    background: var(--surface);
+    border-bottom: 1px solid rgba(255,215,0,0.08);
+  }
+
+  .stat-pill {
+    flex: 1;
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 8px 12px;
+    text-align: center;
+    border: 1px solid rgba(255,215,0,0.1);
+  }
+
+  .stat-label { font-size: 9px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; }
+  .stat-value { font-family: 'Exo 2', sans-serif; font-size: 20px; font-weight: 800; color: var(--gold); }
+
+  .category-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .category-card {
+    background: var(--surface);
+    border-radius: 14px;
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    border: 1px solid rgba(255,255,255,0.06);
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .category-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+    background: var(--card-accent);
+    border-radius: 4px 0 0 4px;
+  }
+
+  .category-card:active { transform: scale(0.98); }
+
+  .cat-icon {
+    font-size: 28px;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255,255,255,0.05);
+    border-radius: 10px;
+    flex-shrink: 0;
+  }
+
+  .cat-info { flex: 1; }
+  .cat-name { font-family: 'Exo 2', sans-serif; font-weight: 700; font-size: 15px; margin-bottom: 3px; }
+  .cat-count { font-size: 11px; color: var(--text-dim); }
+
+  .cat-arrow { color: var(--text-dim); font-size: 16px; }
+
+  /* ===== QUIZ SCREEN ===== */
+  #quiz {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .quiz-header {
+    padding: 50px 20px 14px;
+    background: linear-gradient(180deg, var(--dark-blue) 0%, var(--bg) 100%);
+    border-bottom: 1px solid rgba(255,215,0,0.1);
+  }
+
+  .quiz-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+
+  .q-number {
+    font-family: 'Exo 2', sans-serif;
+    font-size: 13px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+  }
+
+  .score-display {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    color: var(--gold);
+    line-height: 1;
+  }
+
+  .streak-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(255,215,0,0.15);
+    border: 1px solid rgba(255,215,0,0.3);
+    border-radius: 20px;
+    padding: 4px 10px;
+    font-size: 12px;
+    color: var(--gold);
+    font-weight: 700;
+    transition: all 0.3s;
+  }
+
+  .streak-badge.hidden { opacity: 0; }
+
+  .progress-bar-bg {
+    height: 4px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--orange), var(--gold));
+    border-radius: 4px;
+    transition: width 0.4s ease;
+  }
+
+  .quiz-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .question-category {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--orange);
+    font-weight: 700;
+    margin-bottom: -6px;
+  }
+
+  .question-text {
+    font-family: 'Exo 2', sans-serif;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--text);
+    background: var(--surface);
+    border-radius: 14px;
+    padding: 18px;
+    border: 1px solid rgba(255,255,255,0.06);
+    min-height: 90px;
+  }
+
+  .options-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .option-btn {
+    background: var(--surface);
+    border: 1.5px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    width: 100%;
+  }
+
+  .option-btn:active:not(:disabled) { transform: scale(0.98); }
+  .option-btn:disabled { cursor: default; }
+
+  .option-letter {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.07);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px;
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+
+  .option-btn.correct {
+    background: rgba(0,230,118,0.1);
+    border-color: var(--green);
+  }
+  .option-btn.correct .option-letter { background: var(--green); color: #000; }
+
+  .option-btn.wrong {
+    background: rgba(255,23,68,0.1);
+    border-color: var(--red);
+  }
+  .option-btn.wrong .option-letter { background: var(--red); color: #fff; }
+
+  .option-btn.hover-highlight:not(:disabled):hover {
+    border-color: var(--orange);
+    background: rgba(255,107,0,0.08);
+  }
+
+  .feedback-banner {
+    border-radius: 12px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .feedback-banner.show { opacity: 1; }
+  .feedback-banner.correct-fb { background: rgba(0,230,118,0.12); border: 1px solid rgba(0,230,118,0.3); color: var(--green); }
+  .feedback-banner.wrong-fb { background: rgba(255,23,68,0.1); border: 1px solid rgba(255,23,68,0.3); color: var(--red); }
+  .feedback-banner.bonus-fb { background: rgba(255,215,0,0.1); border: 1px solid rgba(255,215,0,0.3); color: var(--gold); }
+
+  .next-btn {
+    background: linear-gradient(135deg, var(--blue), var(--dark-blue));
+    color: white;
+    border: 1px solid rgba(255,215,0,0.3);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 3px;
+    padding: 14px;
+    border-radius: 12px;
+    cursor: pointer;
+    width: 100%;
+    transition: all 0.2s;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .next-btn.show { opacity: 1; pointer-events: all; }
+  .next-btn:active { transform: scale(0.98); }
+
+  /* ===== RESULTS SCREEN ===== */
+  #results {
+    align-items: center;
+    justify-content: center;
+    padding: 30px 20px;
+    background: radial-gradient(ellipse at center, #001f5c 0%, #0a0e1a 70%);
+    gap: 18px;
+    overflow-y: auto;
+  }
+
+  .result-trophy {
+    font-size: 70px;
+    animation: trophy-bounce 1s ease infinite alternate;
+  }
+
+  @keyframes trophy-bounce {
+    from { transform: translateY(0) rotate(-5deg); }
+    to { transform: translateY(-10px) rotate(5deg); }
+  }
+
+  .result-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 42px;
+    letter-spacing: 4px;
+    text-align: center;
+    background: linear-gradient(135deg, #FFD700, #FF6B00);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .result-score {
+    font-family: 'Exo 2', sans-serif;
+    font-size: 72px;
+    font-weight: 800;
+    color: var(--gold);
+    line-height: 1;
+    text-shadow: 0 0 30px rgba(255,215,0,0.5);
+  }
+
+  .result-subtitle { font-size: 15px; color: var(--text-dim); letter-spacing: 1px; }
+
+  .result-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .result-stat {
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 14px 10px;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .result-stat-val { font-family: 'Bebas Neue', sans-serif; font-size: 28px; color: var(--orange); }
+  .result-stat-lbl { font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+
+  .rank-badge {
+    background: linear-gradient(135deg, rgba(255,215,0,0.15), rgba(255,107,0,0.15));
+    border: 1px solid rgba(255,215,0,0.3);
+    border-radius: 50px;
+    padding: 10px 24px;
+    font-family: 'Exo 2', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--gold);
+    text-align: center;
+  }
+
+  .btn-row { display: flex; gap: 10px; width: 100%; }
+
+  .btn-secondary {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: var(--text);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 2px;
+    padding: 14px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-secondary:active { transform: scale(0.97); }
+
+  /* ===== FLOATING SCORE ANIMATION ===== */
+  .float-score {
+    position: fixed;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    pointer-events: none;
+    z-index: 999;
+    animation: float-up 1s ease forwards;
+  }
+
+  @keyframes float-up {
+    0% { opacity: 1; transform: translateY(0); }
+    100% { opacity: 0; transform: translateY(-80px); }
+  }
+
+  /* ===== SCROLLBAR ===== */
+  ::-webkit-scrollbar { width: 3px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,215,0,0.2); border-radius: 3px; }
+
+  /* ===== PULSE ANIMATION FOR STREAK ===== */
+  @keyframes streak-pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.15); box-shadow: 0 0 20px rgba(255,215,0,0.5); }
+    100% { transform: scale(1); }
+  }
+
+  .streak-pulse { animation: streak-pulse 0.5s ease; }
+
+  /* ===== SHAKE ANIMATION FOR WRONG ===== */
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-5px); }
+    80% { transform: translateX(5px); }
+  }
+
+  .shake { animation: shake 0.4s ease; }
+
+  .cat-badge {
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+
+  .difficulty-hard { background: rgba(255,23,68,0.15); color: var(--red); border: 1px solid rgba(255,23,68,0.3); }
+  .difficulty-medium { background: rgba(255,152,0,0.15); color: #FF9800; border: 1px solid rgba(255,152,0,0.3); }
+  .difficulty-easy { background: rgba(0,230,118,0.1); color: var(--green); border: 1px solid rgba(0,230,118,0.2); }
+</style>
+</head>
+<body>
+<div class="bg-pattern"></div>
+<div class="app">
+
+  <!-- ========== SPLASH SCREEN ========== -->
+  <div class="screen" id="splash">
+    <div class="splash-logo">12TH MAN<br>QUIZ</div>
+    <div class="splash-sub">IPL Edition</div>
+    <div class="splash-edition">🏏 2008 – 2026 🏏</div>
+    <div class="cricket-ball"></div>
+    <button class="btn-primary" onclick="showCategories()">START PLAYING</button>
+    <div class="dev-credit">Developed by <span>Himesh</span></div>
+  </div>
+
+  <!-- ========== CATEGORIES SCREEN ========== -->
+  <div class="screen hidden" id="categories">
+    <div class="screen-header">
+      <div class="screen-title">🏆 PICK CATEGORY</div>
+      <div class="screen-desc">200+ questions across 10 IPL categories</div>
+    </div>
+    <div class="stats-bar">
+      <div class="stat-pill">
+        <div class="stat-label">Best Score</div>
+        <div class="stat-value" id="best-score">0</div>
+      </div>
+      <div class="stat-pill">
+        <div class="stat-label">Games</div>
+        <div class="stat-value" id="games-played">0</div>
+      </div>
+      <div class="stat-pill">
+        <div class="stat-label">Accuracy</div>
+        <div class="stat-value" id="accuracy">—</div>
+      </div>
+    </div>
+    <div class="category-scroll" id="cat-list"></div>
+  </div>
+
+  <!-- ========== QUIZ SCREEN ========== -->
+  <div class="screen hidden" id="quiz">
+    <div class="quiz-header">
+      <div class="quiz-meta">
+        <div>
+          <div class="q-number" id="q-number">Q 1 / 20</div>
+          <div class="streak-badge hidden" id="streak-badge">🔥 <span id="streak-count">0</span> Streak</div>
+        </div>
+        <div>
+          <div style="text-align:right; font-size:10px; color:var(--text-dim); letter-spacing:1px; text-transform:uppercase; margin-bottom:2px;">Score</div>
+          <div class="score-display" id="live-score">0</div>
+        </div>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+    </div>
+    <div class="quiz-body">
+      <div class="question-category" id="q-category"></div>
+      <div class="question-text" id="q-text"></div>
+      <div class="options-grid" id="options"></div>
+      <div class="feedback-banner" id="feedback"></div>
+      <button class="next-btn" id="next-btn">NEXT QUESTION →</button>
+    </div>
+  </div>
+
+  <!-- ========== RESULTS SCREEN ========== -->
+  <div class="screen hidden" id="results">
+    <div class="result-trophy" id="result-emoji">🏆</div>
+    <div class="result-title" id="result-title">EXCELLENT!</div>
+    <div class="result-score" id="final-score">0</div>
+    <div class="result-subtitle">POINTS</div>
+    <div class="result-stats">
+      <div class="result-stat">
+        <div class="result-stat-val" id="r-correct">0</div>
+        <div class="result-stat-lbl">✅ Correct</div>
+      </div>
+      <div class="result-stat">
+        <div class="result-stat-val" id="r-wrong">0</div>
+        <div class="result-stat-lbl">❌ Wrong</div>
+      </div>
+      <div class="result-stat">
+        <div class="result-stat-val" id="r-streak">0</div>
+        <div class="result-stat-lbl">🔥 Best Streak</div>
+      </div>
+    </div>
+    <div class="rank-badge" id="rank-badge">🏏 IPL Fan</div>
+    <div class="btn-row">
+      <button class="btn-secondary" onclick="showCategories()">◀ MENU</button>
+      <button class="btn-primary" onclick="replayQuiz()" style="flex:1">PLAY AGAIN</button>
+    </div>
+    <div style="font-size:11px; color:var(--text-dim); letter-spacing:1px;">12th Man Quiz • by Himesh</div>
+  </div>
+
+</div>
+
+<script>
+// ==================== ALL IPL QUESTIONS ====================
+const ALL_QUESTIONS = [
+
+  // ===== CATEGORY: IPL CHAMPIONS =====
+  { cat: "IPL Champions", q: "Who won the inaugural IPL 2008 title?", opts: ["Chennai Super Kings", "Mumbai Indians", "Rajasthan Royals", "Delhi Daredevils"], ans: 2, diff: "easy" },
+  { cat: "IPL Champions", q: "Which team won IPL 2009 held in South Africa?", opts: ["Mumbai Indians", "Deccan Chargers", "Royal Challengers Bangalore", "Kolkata Knight Riders"], ans: 1, diff: "medium" },
+  { cat: "IPL Champions", q: "CSK won back-to-back titles in which years?", opts: ["2008-09", "2010-11", "2011-12", "2013-14"], ans: 1, diff: "medium" },
+  { cat: "IPL Champions", q: "Which captain led RCB to their maiden IPL title in 2025?", opts: ["Virat Kohli", "Faf du Plessis", "Rajat Patidar", "Dinesh Karthik"], ans: 2, diff: "medium" },
+  { cat: "IPL Champions", q: "Which team won IPL 2024?", opts: ["Chennai Super Kings", "Kolkata Knight Riders", "Sunrisers Hyderabad", "Royal Challengers Bangalore"], ans: 1, diff: "easy" },
+  { cat: "IPL Champions", q: "Mumbai Indians won their 5th IPL title in which year?", opts: ["2017", "2018", "2019", "2020"], ans: 3, diff: "medium" },
+  { cat: "IPL Champions", q: "Gujarat Titans won the IPL title in their very FIRST season — which year?", opts: ["2020", "2021", "2022", "2023"], ans: 2, diff: "medium" },
+  { cat: "IPL Champions", q: "Who was the captain of Deccan Chargers when they won IPL 2009?", opts: ["VVS Laxman", "Adam Gilchrist", "Rohit Sharma", "Andrew Symonds"], ans: 1, diff: "hard" },
+  { cat: "IPL Champions", q: "Which team has appeared in the most IPL finals?", opts: ["Mumbai Indians", "Royal Challengers Bangalore", "Chennai Super Kings", "Kolkata Knight Riders"], ans: 2, diff: "hard" },
+  { cat: "IPL Champions", q: "RCB beat which team in the 2025 IPL Final?", opts: ["Kolkata Knight Riders", "Punjab Kings", "Delhi Capitals", "Gujarat Titans"], ans: 1, diff: "medium" },
+  { cat: "IPL Champions", q: "How many runs did RCB win by in the 2025 IPL Final?", opts: ["4 wickets", "6 runs", "14 runs", "8 wickets"], ans: 1, diff: "hard" },
+  { cat: "IPL Champions", q: "Which team won IPL 2016?", opts: ["Mumbai Indians", "Royal Challengers Bangalore", "Sunrisers Hyderabad", "Gujarat Lions"], ans: 2, diff: "medium" },
+  { cat: "IPL Champions", q: "KKR won their 3rd IPL title in 2024 under which captain?", opts: ["Eoin Morgan", "Shreyas Iyer", "Pat Cummins", "Nitish Rana"], ans: 1, diff: "medium" },
+  { cat: "IPL Champions", q: "Which team won IPL 2022?", opts: ["Rajasthan Royals", "Chennai Super Kings", "Gujarat Titans", "Lucknow Super Giants"], ans: 2, diff: "medium" },
+  { cat: "IPL Champions", q: "Who captained Rajasthan Royals to IPL 2008 title?", opts: ["Rahul Dravid", "Graeme Smith", "Shane Warne", "Sourav Ganguly"], ans: 2, diff: "medium" },
+  { cat: "IPL Champions", q: "SRH won their only IPL title in 2016 — who was their captain?", opts: ["Kane Williamson", "David Warner", "Bhuvneshwar Kumar", "Shikhar Dhawan"], ans: 1, diff: "medium" },
+  { cat: "IPL Champions", q: "Which IPL team has never won the title as of 2025?", opts: ["Sunrisers Hyderabad", "Kings XI Punjab", "Kolkata Knight Riders", "Delhi Capitals"], ans: 3, diff: "hard" },
+  { cat: "IPL Champions", q: "Which team won IPL 2021?", opts: ["Delhi Capitals", "Kolkata Knight Riders", "Chennai Super Kings", "Mumbai Indians"], ans: 2, diff: "easy" },
+  { cat: "IPL Champions", q: "What was the venue of the IPL 2025 final?", opts: ["Wankhede Stadium", "Eden Gardens", "Chinnaswamy Stadium", "Narendra Modi Stadium"], ans: 3, diff: "hard" },
+  { cat: "IPL Champions", q: "How many IPL titles has Mumbai Indians won?", opts: ["4", "5", "6", "3"], ans: 1, diff: "easy" },
+
+  // ===== CATEGORY: BATTING RECORDS =====
+  { cat: "Batting Records", q: "Who holds the record for most runs in IPL history (as of 2026)?", opts: ["Rohit Sharma", "David Warner", "Virat Kohli", "Shikhar Dhawan"], ans: 2, diff: "easy" },
+  { cat: "Batting Records", q: "What is the highest individual score in IPL history?", opts: ["158* by AB de Villiers", "175* by Chris Gayle", "163* by Brendon McCullum", "152* by KL Rahul"], ans: 1, diff: "medium" },
+  { cat: "Batting Records", q: "Virat Kohli scored how many runs in IPL 2016 — the most in a single season?", opts: ["973", "890", "863", "733"], ans: 0, diff: "hard" },
+  { cat: "Batting Records", q: "Who hit the fastest century in IPL history (30 balls)?", opts: ["AB de Villiers", "Chris Gayle", "Yusuf Pathan", "MS Dhoni"], ans: 1, diff: "medium" },
+  { cat: "Batting Records", q: "AB de Villiers scored 133* off 59 balls against which team in 2015?", opts: ["Chennai Super Kings", "Kolkata Knight Riders", "Mumbai Indians", "Delhi Daredevils"], ans: 2, diff: "hard" },
+  { cat: "Batting Records", q: "Who scored the most runs in IPL 2025 (Orange Cap)?", opts: ["Virat Kohli", "Jos Buttler", "Sai Sudharsan", "Shubman Gill"], ans: 2, diff: "medium" },
+  { cat: "Batting Records", q: "Sai Sudharsan scored how many runs to win the 2025 Orange Cap?", opts: ["735", "759", "820", "698"], ans: 1, diff: "hard" },
+  { cat: "Batting Records", q: "Shubman Gill scored 890 runs in which IPL season?", opts: ["2022", "2023", "2024", "2025"], ans: 1, diff: "medium" },
+  { cat: "Batting Records", q: "Who was the first player to win the Orange Cap twice consecutively?", opts: ["David Warner", "Chris Gayle", "Virat Kohli", "Rohit Sharma"], ans: 1, diff: "hard" },
+  { cat: "Batting Records", q: "Jos Buttler scored how many runs in IPL 2022, winning the Orange Cap?", opts: ["759", "780", "863", "910"], ans: 2, diff: "hard" },
+  { cat: "Batting Records", q: "Who scored the first century in IPL history?", opts: ["Brendon McCullum", "Chris Gayle", "Sachin Tendulkar", "Adam Gilchrist"], ans: 0, diff: "hard" },
+  { cat: "Batting Records", q: "Which player holds the record for most centuries in IPL history?", opts: ["Chris Gayle", "David Warner", "Virat Kohli", "AB de Villiers"], ans: 2, diff: "medium" },
+  { cat: "Batting Records", q: "What is the highest successful run chase in T20/IPL cricket?", opts: ["254", "262", "277", "245"], ans: 1, diff: "hard" },
+  { cat: "Batting Records", q: "PBKS successfully chased 262 runs against which team in 2024?", opts: ["Sunrisers Hyderabad", "Kolkata Knight Riders", "Chennai Super Kings", "Mumbai Indians"], ans: 1, diff: "hard" },
+  { cat: "Batting Records", q: "Who won the Orange Cap in IPL 2024?", opts: ["Travis Head", "Sai Sudharsan", "Virat Kohli", "Jos Buttler"], ans: 2, diff: "medium" },
+  { cat: "Batting Records", q: "Which player holds the record for most sixes in IPL history?", opts: ["Rohit Sharma", "AB de Villiers", "Chris Gayle", "MS Dhoni"], ans: 2, diff: "medium" },
+  { cat: "Batting Records", q: "Sai Sudharsan became the first Indian to score centuries in 3 consecutive IPL seasons (2024-25-26) — for which team?", opts: ["Chennai Super Kings", "Royal Challengers Bangalore", "Gujarat Titans", "Sunrisers Hyderabad"], ans: 2, diff: "hard" },
+  { cat: "Batting Records", q: "Who scored the first-ever IPL century in inaugural season 2008?", opts: ["Shaun Marsh", "Yusuf Pathan", "Brendon McCullum", "Adam Gilchrist"], ans: 2, diff: "hard" },
+  { cat: "Batting Records", q: "Virat Kohli and AB de Villiers' 229-run partnership in 2016 was against which team?", opts: ["Gujarat Lions", "KKR", "MI", "CSK"], ans: 0, diff: "hard" },
+  { cat: "Batting Records", q: "Which player has the most half-centuries in IPL history?", opts: ["Rohit Sharma", "Shikhar Dhawan", "David Warner", "Virat Kohli"], ans: 3, diff: "hard" },
+
+  // ===== CATEGORY: BOWLING RECORDS =====
+  { cat: "Bowling Records", q: "Who holds the record for most wickets in IPL history?", opts: ["Lasith Malinga", "Dwayne Bravo", "Amit Mishra", "Yuzvendra Chahal"], ans: 3, diff: "medium" },
+  { cat: "Bowling Records", q: "Best bowling figures in a single IPL match — 6/12 by?", opts: ["Lasith Malinga", "Alzarri Joseph", "Jasprit Bumrah", "Sreesanth"], ans: 1, diff: "medium" },
+  { cat: "Bowling Records", q: "Who won the Purple Cap in IPL 2025?", opts: ["Jasprit Bumrah", "Yuzvendra Chahal", "Prasidh Krishna", "Mohammed Siraj"], ans: 2, diff: "medium" },
+  { cat: "Bowling Records", q: "Prasidh Krishna took how many wickets to win the 2025 Purple Cap?", opts: ["22", "25", "28", "30"], ans: 1, diff: "hard" },
+  { cat: "Bowling Records", q: "Dwayne Bravo took 32 wickets in which IPL season?", opts: ["2012", "2013", "2014", "2015"], ans: 1, diff: "hard" },
+  { cat: "Bowling Records", q: "Harshal Patel took 32 wickets in which IPL season?", opts: ["2019", "2020", "2021", "2022"], ans: 2, diff: "medium" },
+  { cat: "Bowling Records", q: "Who was the first bowler to take a hat-trick in IPL history?", opts: ["RP Singh", "Sohail Tanvir", "Lakshmipathy Balaji", "Irfan Pathan"], ans: 2, diff: "hard" },
+  { cat: "Bowling Records", q: "Alzarri Joseph's 6/12 was scored in his very first IPL match — for which team?", opts: ["KKR", "RCB", "MI", "CSK"], ans: 2, diff: "hard" },
+  { cat: "Bowling Records", q: "Which bowler has won the Purple Cap the most times?", opts: ["Yuzvendra Chahal", "Lasith Malinga", "Bhuvneshwar Kumar", "Dwayne Bravo"], ans: 2, diff: "hard" },
+  { cat: "Bowling Records", q: "The most recent hat-trick in IPL 2025 was by Yuzvendra Chahal for which team?", opts: ["Rajasthan Royals", "Punjab Kings", "Royal Challengers Bangalore", "Mumbai Indians"], ans: 1, diff: "hard" },
+  { cat: "Bowling Records", q: "Who has the best economy rate among bowlers with 100+ IPL wickets?", opts: ["Sunil Narine", "Rashid Khan", "Jasprit Bumrah", "Bhuvneshwar Kumar"], ans: 2, diff: "hard" },
+  { cat: "Bowling Records", q: "Which bowler dismissed Virat Kohli most times in IPL history?", opts: ["Kagiso Rabada", "Lasith Malinga", "Samuel Badree", "Chris Woakes"], ans: 1, diff: "hard" },
+  { cat: "Bowling Records", q: "Sunil Narine's best bowling figures in an IPL match?", opts: ["5/19", "5/6", "6/18", "4/10"], ans: 1, diff: "hard" },
+  { cat: "Bowling Records", q: "Who won the Purple Cap in IPL 2023?", opts: ["Mohammed Shami", "Piyush Chawla", "Mohit Sharma", "Rashid Khan"], ans: 2, diff: "hard" },
+  { cat: "Bowling Records", q: "Mohammed Shami took how many wickets to win the 2023 Purple Cap?", opts: ["24", "26", "28", "22"], ans: 2, diff: "hard" },
+  { cat: "Bowling Records", q: "Who was the Purple Cap winner in IPL 2022?", opts: ["Jasprit Bumrah", "Kuldeep Yadav", "Yuzvendra Chahal", "Kagiso Rabada"], ans: 2, diff: "medium" },
+  { cat: "Bowling Records", q: "Which bowler holds the record for most dot balls in IPL history?", opts: ["Jasprit Bumrah", "Lasith Malinga", "Bhuvneshwar Kumar", "Amit Mishra"], ans: 1, diff: "hard" },
+  { cat: "Bowling Records", q: "Kagiso Rabada won the Purple Cap in IPL 2020 with how many wickets?", opts: ["25", "28", "30", "22"], ans: 1, diff: "hard" },
+  { cat: "Bowling Records", q: "Who was the first spinner to win the Purple Cap?", opts: ["Amit Mishra", "Sunil Narine", "Ravichandran Ashwin", "Harbhajan Singh"], ans: 0, diff: "hard" },
+  { cat: "Bowling Records", q: "As of April 2025, how many hat-tricks have been taken in IPL history?", opts: ["18", "20", "23", "25"], ans: 2, diff: "hard" },
+
+  // ===== CATEGORY: PLAYER LEGENDS =====
+  { cat: "Player Legends", q: "MS Dhoni has won how many IPL titles as captain?", opts: ["3", "4", "5", "6"], ans: 2, diff: "easy" },
+  { cat: "Player Legends", q: "Rohit Sharma won how many IPL titles as MI captain?", opts: ["3", "4", "5", "6"], ans: 2, diff: "easy" },
+  { cat: "Player Legends", q: "Which player has played the most IPL matches?", opts: ["MS Dhoni", "Virat Kohli", "Rohit Sharma", "Dinesh Karthik"], ans: 1, diff: "medium" },
+  { cat: "Player Legends", q: "Chris Gayle's record IPL score of 175* was against which team?", opts: ["Delhi Daredevils", "Pune Warriors", "KKR", "MI"], ans: 1, diff: "medium" },
+  { cat: "Player Legends", q: "Which player has the record for most catches in IPL history?", opts: ["Rohit Sharma", "Suresh Raina", "Virat Kohli", "David Warner"], ans: 2, diff: "hard" },
+  { cat: "Player Legends", q: "Virat Kohli played his 250th IPL match in which season?", opts: ["2023", "2024", "2025", "2026"], ans: 1, diff: "hard" },
+  { cat: "Player Legends", q: "Suresh Raina was the first player to score how many runs in IPL?", opts: ["4000", "5000", "6000", "7000"], ans: 2, diff: "hard" },
+  { cat: "Player Legends", q: "Which wicket-keeper holds the record for 5 dismissals in an innings in IPL?", opts: ["MS Dhoni", "Dinesh Karthik", "Kumar Sangakkara", "Rishabh Pant"], ans: 2, diff: "hard" },
+  { cat: "Player Legends", q: "Krunal Pandya is the only player to win Player of the Match in an IPL Final how many times?", opts: ["1", "2", "3", "4"], ans: 1, diff: "hard" },
+  { cat: "Player Legends", q: "Who has the most runs as captain in IPL history?", opts: ["Rohit Sharma", "MS Dhoni", "Virat Kohli", "Gautam Gambhir"], ans: 2, diff: "hard" },
+  { cat: "Player Legends", q: "David Warner won the Orange Cap how many times?", opts: ["2", "3", "4", "1"], ans: 1, diff: "medium" },
+  { cat: "Player Legends", q: "In which year did Yusuf Pathan hit 37 runs in an over against Rohit Sharma?", opts: ["2009", "2010", "2011", "2012"], ans: 0, diff: "hard" },
+  { cat: "Player Legends", q: "AB de Villiers' nickname in IPL circles was?", opts: ["Mr. 360", "The Showman", "Mr. Cricket", "The Finisher"], ans: 0, diff: "easy" },
+  { cat: "Player Legends", q: "Jasprit Bumrah made his IPL debut for which team?", opts: ["CSK", "KKR", "MI", "DC"], ans: 2, diff: "medium" },
+  { cat: "Player Legends", q: "Which player has won the Most Valuable Player award the most times in IPL?", opts: ["Virat Kohli", "MS Dhoni", "Rohit Sharma", "Suresh Raina"], ans: 0, diff: "hard" },
+  { cat: "Player Legends", q: "Sachin Tendulkar's highest score in IPL?", opts: ["89*", "100*", "100", "92*"], ans: 0, diff: "hard" },
+  { cat: "Player Legends", q: "Who was the first overseas player to captain an IPL team to the title?", opts: ["Adam Gilchrist", "Shane Warne", "Brendon McCullum", "AB de Villiers"], ans: 1, diff: "medium" },
+  { cat: "Player Legends", q: "Mohammad Nabi held 5 catches in a single IPL match for which team?", opts: ["Rajasthan Royals", "Sunrisers Hyderabad", "KKR", "DC"], ans: 1, diff: "hard" },
+  { cat: "Player Legends", q: "Which player has the most IPL Player of the Tournament awards?", opts: ["Virat Kohli", "Rohit Sharma", "MS Dhoni", "Suresh Raina"], ans: 0, diff: "hard" },
+  { cat: "Player Legends", q: "KL Rahul has scored the highest individual score (132*) for which IPL team?", opts: ["Kings XI Punjab", "Lucknow Super Giants", "DC", "SRH"], ans: 0, diff: "hard" },
+
+  // ===== CATEGORY: IPL TEAMS & FRANCHISES =====
+  { cat: "Teams & Franchises", q: "Which team was rebranded as Sunrisers Hyderabad in 2013?", opts: ["Pune Warriors", "Deccan Chargers", "Kochi Tuskers", "Rising Pune Supergiant"], ans: 1, diff: "medium" },
+  { cat: "Teams & Franchises", q: "Which IPL team plays at the Eden Gardens?", opts: ["Mumbai Indians", "Kolkata Knight Riders", "Punjab Kings", "Delhi Capitals"], ans: 1, diff: "easy" },
+  { cat: "Teams & Franchises", q: "Delhi Capitals was previously known as?", opts: ["Delhi Daredevils", "Delhi Dynamos", "Delhi Bulls", "Delhi Kings"], ans: 0, diff: "easy" },
+  { cat: "Teams & Franchises", q: "Which team was captained by Sourav Ganguly in IPL's early seasons?", opts: ["Mumbai Indians", "Kolkata Knight Riders", "Delhi Daredevils", "Rajasthan Royals"], ans: 1, diff: "medium" },
+  { cat: "Teams & Franchises", q: "Lucknow Super Giants played their first IPL season in which year?", opts: ["2020", "2021", "2022", "2023"], ans: 2, diff: "medium" },
+  { cat: "Teams & Franchises", q: "Which IPL team's jersey is predominantly yellow?", opts: ["Mumbai Indians", "Chennai Super Kings", "Kolkata Knight Riders", "Rajasthan Royals"], ans: 1, diff: "easy" },
+  { cat: "Teams & Franchises", q: "Rising Pune Supergiant was a temporary replacement for which team?", opts: ["KKR", "CSK", "MI", "RCB"], ans: 1, diff: "medium" },
+  { cat: "Teams & Franchises", q: "Punjab Kings was previously known as?", opts: ["Punjab Warriors", "Kings XI Punjab", "Punjab Royals", "Punjab Lions"], ans: 1, diff: "easy" },
+  { cat: "Teams & Franchises", q: "Which team plays home matches at the Chinnaswamy Stadium?", opts: ["Sunrisers Hyderabad", "Kolkata Knight Riders", "Royal Challengers Bengaluru", "Chennai Super Kings"], ans: 2, diff: "easy" },
+  { cat: "Teams & Franchises", q: "Kochi Tuskers played in how many IPL seasons?", opts: ["1", "2", "3", "4"], ans: 0, diff: "hard" },
+  { cat: "Teams & Franchises", q: "Which team did not qualify for the playoffs in the last 2 seasons (2024 and 2025)?", opts: ["KKR", "SRH", "CSK", "MI"], ans: 2, diff: "hard" },
+  { cat: "Teams & Franchises", q: "Gujarat Titans' home ground in IPL 2022 and 2023 was?", opts: ["Wankhede Stadium", "Motera Stadium / Narendra Modi Stadium", "Rajiv Gandhi Stadium", "M.A. Chidambaram Stadium"], ans: 1, diff: "medium" },
+  { cat: "Teams & Franchises", q: "The Rajasthan Royals were suspended from IPL for how many seasons?", opts: ["1", "2", "3", "4"], ans: 1, diff: "hard" },
+  { cat: "Teams & Franchises", q: "Which team does Jofra Archer play for in IPL 2026?", opts: ["RR", "MI", "PBKS", "DC"], ans: 2, diff: "medium" },
+  { cat: "Teams & Franchises", q: "Which team signed Pat Cummins as captain for IPL 2024?", opts: ["KKR", "MI", "CSK", "SRH"], ans: 3, diff: "medium" },
+  { cat: "Teams & Franchises", q: "Which team does Shubman Gill captain in IPL 2026?", opts: ["MI", "KKR", "GT", "DC"], ans: 2, diff: "medium" },
+  { cat: "Teams & Franchises", q: "Which team did MS Dhoni NOT play for in IPL?", opts: ["Chennai Super Kings", "Rising Pune Supergiant", "Mumbai Indians", "Pune Warriors India"], ans: 2, diff: "medium" },
+  { cat: "Teams & Franchises", q: "The Deccan Chargers was owned by which company?", opts: ["Reliance Industries", "Deccan Chronicle Holdings", "DLF Group", "Sahara Group"], ans: 1, diff: "hard" },
+  { cat: "Teams & Franchises", q: "Which IPL team has the most runner-up finishes?", opts: ["Mumbai Indians", "RCB", "Chennai Super Kings", "Delhi Capitals"], ans: 2, diff: "hard" },
+  { cat: "Teams & Franchises", q: "Rajasthan Royals play their home matches at which stadium?", opts: ["M.Chinnaswamy", "Sawai Mansingh Stadium", "JSCA Stadium", "Brabourne Stadium"], ans: 1, diff: "medium" },
+
+  // ===== CATEGORY: IPL HISTORY & FIRSTS =====
+  { cat: "IPL History & Firsts", q: "In which year was the IPL founded?", opts: ["2006", "2007", "2008", "2009"], ans: 2, diff: "easy" },
+  { cat: "IPL History & Firsts", q: "Who scored the very first run in IPL history?", opts: ["Virender Sehwag", "Brendon McCullum", "Sachin Tendulkar", "Adam Gilchrist"], ans: 1, diff: "hard" },
+  { cat: "IPL History & Firsts", q: "How many teams were in the inaugural IPL 2008 season?", opts: ["6", "7", "8", "10"], ans: 2, diff: "medium" },
+  { cat: "IPL History & Firsts", q: "Where was IPL 2009 held (outside India)?", opts: ["UAE", "South Africa", "Sri Lanka", "England"], ans: 1, diff: "medium" },
+  { cat: "IPL History & Firsts", q: "Which season was the first to be held in the UAE (partly)?", opts: ["2013", "2014", "2020", "2021"], ans: 2, diff: "medium" },
+  { cat: "IPL History & Firsts", q: "Who hit the first six in IPL history?", opts: ["Sachin Tendulkar", "Brendon McCullum", "Adam Gilchrist", "Matthew Hayden"], ans: 1, diff: "hard" },
+  { cat: "IPL History & Firsts", q: "Who was the first foreign player to score a century in IPL?", opts: ["Chris Gayle", "Matthew Hayden", "Brendon McCullum", "Andrew Symonds"], ans: 2, diff: "hard" },
+  { cat: "IPL History & Firsts", q: "Which commissioner founded the IPL?", opts: ["Sourav Ganguly", "Lalit Modi", "N. Srinivasan", "Jay Shah"], ans: 1, diff: "medium" },
+  { cat: "IPL History & Firsts", q: "When did the IPL introduce the two new teams (LSG and GT)?", opts: ["2019", "2020", "2022", "2023"], ans: 2, diff: "medium" },
+  { cat: "IPL History & Firsts", q: "In which year did IPL introduce DRS (Decision Review System)?", opts: ["2017", "2019", "2020", "2023"], ans: 3, diff: "hard" },
+  { cat: "IPL History & Firsts", q: "IPL 2026 is the how-manyth edition of the tournament?", opts: ["17th", "18th", "19th", "20th"], ans: 2, diff: "medium" },
+  { cat: "IPL History & Firsts", q: "What is the full form of IPL?", opts: ["Indian Premier League", "Indian Professional League", "India Premier League", "Indian Power League"], ans: 0, diff: "easy" },
+  { cat: "IPL History & Firsts", q: "Which government body governs the IPL?", opts: ["ICC", "BCCI", "Sports Ministry", "PCB"], ans: 1, diff: "easy" },
+  { cat: "IPL History & Firsts", q: "Which was the first team to defend the IPL title successfully?", opts: ["MI", "CSK", "KKR", "RCB"], ans: 1, diff: "hard" },
+  { cat: "IPL History & Firsts", q: "The first IPL match was played at which stadium?", opts: ["Eden Gardens", "Wankhede", "M.Chinnaswamy", "Feroz Shah Kotla"], ans: 0, diff: "medium" },
+  { cat: "IPL History & Firsts", q: "Which year did IPL introduce the Impact Player rule?", opts: ["2021", "2022", "2023", "2024"], ans: 2, diff: "medium" },
+  { cat: "IPL History & Firsts", q: "As of 2026, how many total IPL seasons have been completed or ongoing?", opts: ["17", "18", "19", "20"], ans: 2, diff: "medium" },
+  { cat: "IPL History & Firsts", q: "The first tied match in IPL history was between KKR and?", opts: ["DC", "CSK", "Rajasthan Royals", "MI"], ans: 2, diff: "hard" },
+  { cat: "IPL History & Firsts", q: "IPL 2020 was held entirely in which country?", opts: ["Sri Lanka", "UAE", "Bangladesh", "England"], ans: 1, diff: "medium" },
+  { cat: "IPL History & Firsts", q: "Which IPL season introduced the two-city playoff format?", opts: ["2011", "2013", "2014", "2016"], ans: 2, diff: "hard" },
+
+  // ===== CATEGORY: AUCTION & MONEY =====
+  { cat: "Auction & Money", q: "Which player was the most expensive IPL buy ever at ₹27 Crore (2023 mini auction)?", opts: ["Sam Curran", "Ben Stokes", "Pat Cummins", "Cameron Green"], ans: 0, diff: "hard" },
+  { cat: "Auction & Money", q: "Mitchell Starc became the most expensive IPL buy at ₹24.75 Crore in which auction year?", opts: ["2022", "2023", "2024", "2025"], ans: 2, diff: "hard" },
+  { cat: "Auction & Money", q: "Who was the first ₹10 Crore player in IPL auction history?", opts: ["Andrew Flintoff", "Kevin Pietersen", "Yuvraj Singh", "Gautam Gambhir"], ans: 2, diff: "hard" },
+  { cat: "Auction & Money", q: "Which team bought Rishabh Pant for ₹27 Crore in the 2025 mega auction?", opts: ["MI", "CSK", "Delhi Capitals", "LSG"], ans: 3, diff: "medium" },
+  { cat: "Auction & Money", q: "The IPL is ranked as the how-many-th best-paying sporting league in the world?", opts: ["1st", "2nd", "3rd", "4th"], ans: 1, diff: "hard" },
+  { cat: "Auction & Money", q: "MS Dhoni was retained by CSK for ₹12 Crore in 2022 mega auction?", opts: ["True", "False — he was bought via Right to Match", "False — he went unsold", "False — he retired before auction"], ans: 0, diff: "hard" },
+  { cat: "Auction & Money", q: "Yuvraj Singh was sold for ₹16 Crore in 2015 auction to which team?", opts: ["MI", "RCB", "DC", "SRH"], ans: 1, diff: "hard" },
+  { cat: "Auction & Money", q: "In IPL 2022 mega auction, Ishan Kishan was bought by MI for?", opts: ["₹12.5 Cr", "₹14 Cr", "₹15.25 Cr", "₹16 Cr"], ans: 2, diff: "hard" },
+  { cat: "Auction & Money", q: "Which player holds the record for most times being the highest bid in IPL auctions?", opts: ["Yuvraj Singh", "Chris Gayle", "MS Dhoni", "Ben Stokes"], ans: 0, diff: "hard" },
+  { cat: "Auction & Money", q: "Ben Stokes was bought by CSK for how much in the 2023 mini auction?", opts: ["₹12.5 Cr", "₹14 Cr", "₹16.25 Cr", "₹18 Cr"], ans: 2, diff: "hard" },
+
+  // ===== CATEGORY: ICONIC MATCHES =====
+  { cat: "Iconic Matches", q: "In IPL 2010, who hit the last ball six to win for CSK against MI in a famous finish?", opts: ["MS Dhoni", "Suresh Raina", "Kieron Pollard", "Rohit Sharma"], ans: 0, diff: "hard" },
+  { cat: "Iconic Matches", q: "The highest team total in IPL history (287/2) was made by which team?", opts: ["CSK", "MI", "SRH (2024)", "RCB"], ans: 2, diff: "hard" },
+  { cat: "Iconic Matches", q: "SRH scored 277/3 in 2024 against which team?", opts: ["MI", "CSK", "RCB", "DC"], ans: 0, diff: "hard" },
+  { cat: "Iconic Matches", q: "The famous 'last over' win by CSK in IPL 2023 final against GT — who hit the winning runs?", opts: ["Ravindra Jadeja", "MS Dhoni", "Ambati Rayudu", "Shivam Dube"], ans: 0, diff: "hard" },
+  { cat: "Iconic Matches", q: "Which bowler delivered the IPL's most iconic 'last ball' to give MI victory in the 2019 final?", opts: ["Jasprit Bumrah", "Lasith Malinga", "Hardik Pandya", "Mitchell McClenaghan"], ans: 1, diff: "hard" },
+  { cat: "Iconic Matches", q: "The first IPL final was played between Rajasthan Royals and which team?", opts: ["Mumbai Indians", "Delhi Daredevils", "Chennai Super Kings", "Royal Challengers Bangalore"], ans: 2, diff: "medium" },
+  { cat: "Iconic Matches", q: "In 2024, which team scored the lowest total in IPL playoff history?", opts: ["MI", "CSK", "GT", "PBKS"], ans: 2, diff: "hard" },
+  { cat: "Iconic Matches", q: "Which match in IPL 2008 saw Brendon McCullum score 158* and is called the 'Night that Started it All'?", opts: ["KKR vs CSK", "KKR vs RCB", "MI vs KKR", "DC vs MI"], ans: 0, diff: "hard" },
+  { cat: "Iconic Matches", q: "In IPL 2016 final, RCB lost to which team?", opts: ["KKR", "MI", "Gujarat Lions", "SRH"], ans: 3, diff: "medium" },
+  { cat: "Iconic Matches", q: "The lowest total in IPL history is 49 all out, scored by which team?", opts: ["Rajasthan Royals", "Delhi Daredevils", "Rising Pune Supergiant", "Kochi Tuskers Kerala"], ans: 1, diff: "hard" },
+
+  // ===== CATEGORY: IPL 2026 SEASON =====
+  { cat: "IPL 2026", q: "Which team did defending champions RCB face in the first match of IPL 2026?", opts: ["MI", "CSK", "SRH", "KKR"], ans: 2, diff: "medium" },
+  { cat: "IPL 2026", q: "Sai Sudharsan scored a century against RCB in IPL 2026 for which team?", opts: ["MI", "KKR", "GT", "CSK"], ans: 2, diff: "medium" },
+  { cat: "IPL 2026", q: "In IPL 2026 Match 34, how many runs did Sai Sudharsan score for GT vs RCB?", opts: ["89", "104", "128", "116"], ans: 2, diff: "hard" },
+  { cat: "IPL 2026", q: "IPL 2026 opened at which stadium on March 28?", opts: ["Wankhede", "Eden Gardens", "M.Chinnaswamy Stadium", "Narendra Modi Stadium"], ans: 2, diff: "medium" },
+  { cat: "IPL 2026", q: "Which RCB batter scored 81 off 44 balls vs GT in IPL 2026 Match 34?", opts: ["Rajat Patidar", "Virat Kohli", "Devdutt Padikkal", "Faf du Plessis"], ans: 1, diff: "hard" },
+  { cat: "IPL 2026", q: "Sai Sudharsan's IPL 2026 century vs RCB — he scored 92 runs in their opening partnership with which player?", opts: ["Wriddhiman Saha", "Jos Buttler", "Shubman Gill", "Vijay Shankar"], ans: 2, diff: "hard" },
+  { cat: "IPL 2026", q: "Who took SRH captaincy back in IPL 2026 mid-season due to Cummins' return?", opts: ["Heinrich Klaasen", "Abhishek Sharma", "Pat Cummins", "Travis Head"], ans: 2, diff: "medium" },
+  { cat: "IPL 2026", q: "Which team is Rehan Ahmed playing for in IPL 2026?", opts: ["KKR", "MI", "DC", "SRH"], ans: 2, diff: "medium" },
+  { cat: "IPL 2026", q: "In IPL 2026, Virat Kohli is leading the Orange Cap race early. Which team does he play for?", opts: ["MI", "CSK", "KKR", "RCB"], ans: 3, diff: "easy" },
+  { cat: "IPL 2026", q: "IPL 2026 is the how-manyth season of the IPL?", opts: ["17th", "18th", "19th", "20th"], ans: 2, diff: "medium" },
+
+  // ===== CATEGORY: STADIUMS & VENUES =====
+  { cat: "Stadiums & Venues", q: "Which is the largest cricket stadium in the world (used for IPL finals)?", opts: ["Eden Gardens", "Wankhede Stadium", "Narendra Modi Stadium", "M.Chinnaswamy"], ans: 2, diff: "easy" },
+  { cat: "Stadiums & Venues", q: "Eden Gardens is located in which city?", opts: ["Mumbai", "Delhi", "Kolkata", "Chennai"], ans: 2, diff: "easy" },
+  { cat: "Stadiums & Venues", q: "M.A. Chidambaram Stadium is the home of which IPL team?", opts: ["MI", "CSK", "RCB", "DC"], ans: 1, diff: "easy" },
+  { cat: "Stadiums & Venues", q: "RCB will play their final 2 home games in IPL 2026 at which stadium in Raipur?", opts: ["JSCA International Stadium", "Shaheed Veer Narayan Singh International Cricket Stadium", "Holkar Cricket Stadium", "PCA Stadium"], ans: 1, diff: "hard" },
+  { cat: "Stadiums & Venues", q: "Wankhede Stadium is the home ground of which IPL team?", opts: ["Delhi Capitals", "KKR", "Mumbai Indians", "Rajasthan Royals"], ans: 2, diff: "easy" },
+  { cat: "Stadiums & Venues", q: "Sawai Mansingh Stadium is located in which city?", opts: ["Ahmedabad", "Jaipur", "Lucknow", "Chandigarh"], ans: 1, diff: "medium" },
+  { cat: "Stadiums & Venues", q: "Which Indian city hosted IPL 2026 Match 43 (RR vs DC)?", opts: ["Ahmedabad", "Mumbai", "Jaipur", "Hyderabad"], ans: 2, diff: "medium" },
+  { cat: "Stadiums & Venues", q: "The Rajiv Gandhi International Cricket Stadium is in which city?", opts: ["Bengaluru", "Hyderabad", "Chandigarh", "Lucknow"], ans: 1, diff: "medium" },
+  { cat: "Stadiums & Venues", q: "IPL 2009 (held outside India) was played in which country?", opts: ["UAE", "Sri Lanka", "South Africa", "England"], ans: 2, diff: "medium" },
+  { cat: "Stadiums & Venues", q: "The Ekana Cricket Stadium is the home ground of which IPL team?", opts: ["Gujarat Titans", "Lucknow Super Giants", "Punjab Kings", "Delhi Capitals"], ans: 1, diff: "medium" },
+
+  // ===== BONUS HARD QUESTIONS =====
+  { cat: "IPL Champions", q: "Which team won consecutive IPL titles in 2019 and 2020?", opts: ["CSK", "KKR", "MI", "RCB"], ans: 2, diff: "hard" },
+  { cat: "Batting Records", q: "KL Rahul scored 132* for PBKS against which team?", opts: ["RCB", "DC", "CSK", "SRH"], ans: 0, diff: "hard" },
+  { cat: "Bowling Records", q: "Which bowler dismissed the most batsmen in a single over (4 wickets in an over) multiple times?", opts: ["Lasith Malinga", "Jasprit Bumrah", "Amit Mishra", "Sunil Narine"], ans: 0, diff: "hard" },
+  { cat: "Player Legends", q: "Who is the only player to take 5 catches in a single IPL match (fielder, not keeper) other than Nabi?", opts: ["Hardik Pandya", "Daryl Mitchell", "Faf du Plessis", "Suresh Raina"], ans: 1, diff: "hard" },
+  { cat: "IPL History & Firsts", q: "Which was the first season to feature the Eliminator + Qualifier format in playoffs?", opts: ["2010", "2011", "2012", "2013"], ans: 1, diff: "hard" },
+  { cat: "Batting Records", q: "The KL Rahul-Quinton de Kock 210* partnership in 2022 was for which wicket?", opts: ["1st", "2nd", "3rd", "4th"], ans: 0, diff: "hard" },
+  { cat: "Bowling Records", q: "Who was the Purple Cap winner in IPL 2016?", opts: ["Mustafizur Rahman", "Bhuvneshwar Kumar", "Sunil Narine", "Imran Tahir"], ans: 0, diff: "hard" },
+  { cat: "Teams & Franchises", q: "Which franchise was originally called 'Kings XI Punjab' before rebranding?", opts: ["Punjab Warriors", "Punjab Kings", "Punjab Lions", "Kings Punjab XI"], ans: 1, diff: "easy" },
+  { cat: "Auction & Money", q: "Which team paid ₹20.99 Crore for Shreyas Iyer in IPL 2022 mega auction?", opts: ["KKR", "PBKS", "RR", "MI"], ans: 1, diff: "hard" },
+  { cat: "Iconic Matches", q: "In 2011, who scored 175* for RCB in the match where Chris Gayle set the highest individual IPL score record?", opts: ["RCB vs Pune Warriors", "RCB vs DD", "RCB vs KKR", "RCB vs MI"], ans: 0, diff: "hard" },
+];
+
+// ==================== CATEGORIES CONFIG ====================
+const CATEGORIES = [
+  { name: "IPL Champions", icon: "🏆", accent: "#FFD700", count: 20 },
+  { name: "Batting Records", icon: "🏏", accent: "#FF6B00", count: 20 },
+  { name: "Bowling Records", icon: "🎳", accent: "#E53935", count: 20 },
+  { name: "Player Legends", icon: "⭐", accent: "#00BCD4", count: 20 },
+  { name: "Teams & Franchises", icon: "🛡️", accent: "#9C27B0", count: 20 },
+  { name: "IPL History & Firsts", icon: "📜", accent: "#4CAF50", count: 20 },
+  { name: "Auction & Money", icon: "💰", accent: "#FF9800", count: 10 },
+  { name: "Iconic Matches", icon: "🔥", accent: "#F44336", count: 10 },
+  { name: "IPL 2026", icon: "🆕", accent: "#2196F3", count: 10 },
+  { name: "Stadiums & Venues", icon: "🏟️", accent: "#009688", count: 10 },
+  { name: "🎲 Random Mix (20Q)", icon: "🎲", accent: "#FF6B00", count: 20, isMix: true },
+];
+
+// ==================== GAME STATE ====================
+let state = {
+  currentQ: 0,
+  score: 0,
+  streak: 0,
+  bestStreak: 0,
+  correct: 0,
+  wrong: 0,
+  answered: false,
+  questions: [],
+  category: null,
+  bestScore: parseInt(localStorage.getItem('iplBest') || '0'),
+  gamesPlayed: parseInt(localStorage.getItem('iplGames') || '0'),
+  totalCorrect: parseInt(localStorage.getItem('iplCorrect') || '0'),
+  totalAnswered: parseInt(localStorage.getItem('iplTotal') || '0'),
+};
+
+// ==================== SCREEN MANAGEMENT ====================
+function showScreen(id, fromLeft = false) {
+  document.querySelectorAll('.screen').forEach(s => {
+    s.classList.remove('hidden', 'slide-left');
+    if (s.id !== id) {
+      s.classList.add(fromLeft ? 'slide-left' : 'hidden');
+    }
+  });
+}
+
+function showCategories() {
+  renderCategories();
+  showScreen('categories');
+  updateStatsBar();
+}
+
+function updateStatsBar() {
+  document.getElementById('best-score').textContent = state.bestScore;
+  document.getElementById('games-played').textContent = state.gamesPlayed;
+  const acc = state.totalAnswered > 0 ? Math.round((state.totalCorrect / state.totalAnswered) * 100) + '%' : '—';
+  document.getElementById('accuracy').textContent = acc;
+}
+
+function renderCategories() {
+  const list = document.getElementById('cat-list');
+  list.innerHTML = '';
+  CATEGORIES.forEach(cat => {
+    const card = document.createElement('div');
+    card.className = 'category-card';
+    card.style.setProperty('--card-accent', cat.accent);
+    card.innerHTML = `
+      <div class="cat-icon">${cat.icon}</div>
+      <div class="cat-info">
+        <div class="cat-name">${cat.name}</div>
+        <div class="cat-count">${cat.count} Questions</div>
+      </div>
+      <div class="cat-arrow">›</div>
+    `;
+    card.onclick = () => startQuiz(cat);
+    list.appendChild(card);
+  });
+}
+
+// ==================== QUIZ LOGIC ====================
+function startQuiz(cat) {
+  state.currentQ = 0;
+  state.score = 0;
+  state.streak = 0;
+  state.bestStreak = 0;
+  state.correct = 0;
+  state.wrong = 0;
+  state.answered = false;
+  state.category = cat;
+
+  if (cat.isMix) {
+    const shuffled = [...ALL_QUESTIONS].sort(() => Math.random() - 0.5);
+    state.questions = shuffled.slice(0, 20);
+  } else {
+    const catQs = ALL_QUESTIONS.filter(q => q.cat === cat.name);
+    state.questions = catQs.sort(() => Math.random() - 0.5).slice(0, Math.min(20, catQs.length));
+  }
+
+  showScreen('quiz');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = state.questions[state.currentQ];
+  const total = state.questions.length;
+
+  document.getElementById('q-number').textContent = `Q ${state.currentQ + 1} / ${total}`;
+  document.getElementById('live-score').textContent = state.score;
+  document.getElementById('progress-fill').style.width = ((state.currentQ / total) * 100) + '%';
+  document.getElementById('q-category').textContent = q.cat.toUpperCase();
+
+  const diffLabel = `<span class="cat-badge difficulty-${q.diff}">${q.diff}</span>`;
+  document.getElementById('q-text').innerHTML = q.q + diffLabel;
+
+  const streak = document.getElementById('streak-badge');
+  if (state.streak >= 2) {
+    streak.classList.remove('hidden');
+    document.getElementById('streak-count').textContent = state.streak;
+  } else {
+    streak.classList.add('hidden');
+  }
+
+  const opts = document.getElementById('options');
+  opts.innerHTML = '';
+  const letters = ['A', 'B', 'C', 'D'];
+  // Shuffle options
+  const optArr = q.opts.map((o, i) => ({ text: o, origIdx: i }));
+  optArr.sort(() => Math.random() - 0.5);
+  const correctText = q.opts[q.ans];
+
+  q._shuffled = optArr;
+  q._correctText = correctText;
+
+  optArr.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn hover-highlight';
+    btn.innerHTML = `<div class="option-letter">${letters[i]}</div><span>${opt.text}</span>`;
+    btn.onclick = () => selectAnswer(i, opt.text === correctText, q);
+    opts.appendChild(btn);
+  });
+
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback-banner';
+  fb.innerHTML = '';
+
+  const nextBtn = document.getElementById('next-btn');
+  nextBtn.className = 'next-btn';
+  nextBtn.textContent = state.currentQ === state.questions.length - 1 ? 'SEE RESULTS 🏆' : 'NEXT QUESTION →';
+
+  state.answered = false;
+}
+
+function selectAnswer(idx, isCorrect, q) {
+  if (state.answered) return;
+  state.answered = true;
+
+  const btns = document.querySelectorAll('.option-btn');
+  const correctText = q._correctText;
+  const letters = ['A', 'B', 'C', 'D'];
+
+  btns.forEach((btn, i) => {
+    btn.disabled = true;
+    btn.classList.remove('hover-highlight');
+    if (q._shuffled[i].text === correctText) {
+      btn.classList.add('correct');
+    }
+  });
+
+  if (!isCorrect) {
+    btns[idx].classList.remove('correct');
+    btns[idx].classList.add('wrong');
+    btns[idx].classList.add('shake');
+  }
+
+  const fb = document.getElementById('feedback');
+
+  if (isCorrect) {
+    state.score += 5;
+    state.streak++;
+    state.correct++;
+    state.bestStreak = Math.max(state.bestStreak, state.streak);
+
+    showFloatScore('+5', 'var(--green)');
+
+    if (state.streak > 0 && state.streak % 3 === 0) {
+      state.score += 5;
+      setTimeout(() => {
+        fb.className = 'feedback-banner bonus-fb show';
+        fb.innerHTML = `🔥 ${state.streak} STREAK BONUS! +5 Extra Points!`;
+      }, 400);
+      showFloatScore('+5 BONUS!', 'var(--gold)');
+    } else {
+      fb.className = 'feedback-banner correct-fb show';
+      fb.innerHTML = `✅ Correct! +5 Points`;
+    }
+
+    const streakBadge = document.getElementById('streak-badge');
+    if (state.streak >= 2) {
+      streakBadge.classList.remove('hidden');
+      document.getElementById('streak-count').textContent = state.streak;
+      streakBadge.classList.add('streak-pulse');
+      setTimeout(() => streakBadge.classList.remove('streak-pulse'), 500);
+    }
+  } else {
+    state.score = Math.max(0, state.score - 2);
+    state.streak = 0;
+    state.wrong++;
+    showFloatScore('-2', 'var(--red)');
+
+    const correctOpt = q._shuffled.find(o => o.text === correctText);
+    const correctLetter = letters[q._shuffled.indexOf(correctOpt)];
+
+    fb.className = 'feedback-banner wrong-fb show';
+    fb.innerHTML = `❌ Wrong! -2 pts. Correct: ${correctLetter}. ${correctText}`;
+
+    document.getElementById('streak-badge').classList.add('hidden');
+    state.streak = 0;
+  }
+
+  document.getElementById('live-score').textContent = state.score;
+  document.getElementById('next-btn').classList.add('show');
+}
+
+function showFloatScore(text, color) {
+  const el = document.createElement('div');
+  el.className = 'float-score';
+  el.style.color = color;
+  el.style.top = '120px';
+  el.style.right = '20px';
+  el.textContent = text;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1000);
+}
+
+document.getElementById('next-btn').onclick = function() {
+  if (!state.answered) return;
+  state.currentQ++;
+  if (state.currentQ >= state.questions.length) {
+    showResults();
+  } else {
+    renderQuestion();
+  }
+};
+
+// ==================== RESULTS ====================
+function showResults() {
+  document.getElementById('final-score').textContent = state.score;
+  document.getElementById('r-correct').textContent = state.correct;
+  document.getElementById('r-wrong').textContent = state.wrong;
+  document.getElementById('r-streak').textContent = state.bestStreak;
+
+  // Update persistent stats
+  state.gamesPlayed++;
+  state.totalCorrect += state.correct;
+  state.totalAnswered += (state.correct + state.wrong);
+  if (state.score > state.bestScore) state.bestScore = state.score;
+
+  localStorage.setItem('iplBest', state.bestScore);
+  localStorage.setItem('iplGames', state.gamesPlayed);
+  localStorage.setItem('iplCorrect', state.totalCorrect);
+  localStorage.setItem('iplTotal', state.totalAnswered);
+
+  const pct = state.correct / state.questions.length;
+  let emoji, title, rank;
+  if (pct >= 0.9) { emoji = '🏆'; title = 'LEGENDARY!'; rank = '🏆 IPL Oracle — Unmatched!'; }
+  else if (pct >= 0.75) { emoji = '🌟'; title = 'OUTSTANDING!'; rank = '⭐ Super Fan — Elite Level!'; }
+  else if (pct >= 0.6) { emoji = '🏏'; title = 'GREAT JOB!'; rank = '🏏 Cricket Expert'; }
+  else if (pct >= 0.45) { emoji = '👍'; title = 'GOOD EFFORT!'; rank = '📺 Regular Fan'; }
+  else { emoji = '😅'; title = 'KEEP LEARNING!'; rank = '🎓 Cricket Student'; }
+
+  document.getElementById('result-emoji').textContent = emoji;
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('rank-badge').textContent = rank;
+
+  showScreen('results');
+}
+
+function replayQuiz() {
+  startQuiz(state.category);
+}
+
+// ==================== INIT ====================
+setTimeout(() => {}, 100);
+
+// ==================== PWA SERVICE WORKER ====================
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js')
+      .then(reg => console.log('✅ SW registered:', reg.scope))
+      .catch(err => console.log('SW error:', err));
+  });
+}
+
+// ==================== INSTALL PROMPT ====================
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  // Show install banner after 3 seconds on splash
+  setTimeout(() => {
+    if (deferredPrompt && document.getElementById('splash').style.display !== 'none') {
+      showInstallBanner();
+    }
+  }, 3000);
+});
+
+function showInstallBanner() {
+  const banner = document.createElement('div');
+  banner.id = 'install-banner';
+  banner.style.cssText = `
+    position:fixed; bottom:0; left:0; right:0; z-index:9999;
+    background:linear-gradient(135deg,#FF6B00,#CC4400);
+    color:white; padding:14px 20px;
+    display:flex; align-items:center; justify-content:space-between;
+    font-family:'Rajdhani',sans-serif; font-size:15px; font-weight:600;
+    box-shadow:0 -4px 20px rgba(255,107,0,0.4);
+    animation: slideUp 0.3s ease;
+  `;
+  banner.innerHTML = `
+    <span>📲 Install 12th Man Quiz as App!</span>
+    <div style="display:flex;gap:8px">
+      <button onclick="installApp()" style="background:white;color:#FF6B00;border:none;padding:8px 16px;border-radius:20px;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:14px;cursor:pointer">INSTALL</button>
+      <button onclick="document.getElementById('install-banner').remove()" style="background:rgba(0,0,0,0.2);color:white;border:none;padding:8px 12px;border-radius:20px;font-size:14px;cursor:pointer">✕</button>
+    </div>
+  `;
+  document.body.appendChild(banner);
+}
+
+async function installApp() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  console.log('Install outcome:', outcome);
+  deferredPrompt = null;
+  const banner = document.getElementById('install-banner');
+  if (banner) banner.remove();
+}
+</script>
+</body>
+</html>
